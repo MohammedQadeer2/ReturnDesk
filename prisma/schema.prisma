@@ -1,0 +1,102 @@
+// Prisma schema for ReturnDesk
+// Database: PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Return reasons enum
+enum ReturnReason {
+  DAMAGED
+  WRONG_ITEM
+  SIZE_ISSUE
+  NOT_AS_DESCRIBED
+  CHANGED_MIND
+}
+
+// Status lifecycle enum
+enum ReturnStatus {
+  OPEN
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+// Resolution type enum
+enum ResolutionType {
+  REFUND
+  REPLACEMENT
+  STORE_CREDIT
+}
+
+// Main return request entity
+model ReturnRequest {
+  id              String          @id @default(cuid())
+  reference       String          @unique
+  
+  // Customer Information
+  customerName    String
+  customerEmail   String
+  
+  // Order Information
+  orderNumber     String
+  itemName        String
+  itemSku         String
+  quantity        Int             @default(1) // Added per assignment requirement
+  
+  // Return Details
+  returnReason    ReturnReason
+  status          ReturnStatus    @default(OPEN)
+  
+  // Resolution Details (nullable until approved)
+  resolutionType  ResolutionType?
+  refundAmount    Int?            // Amount in cents (USD) e.g., 2999 = $29.99
+  
+  // Soft Delete
+  isDeleted       Boolean         @default(false)
+  deletedAt       DateTime?
+  
+  // Timestamps
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  
+  // Relations
+  notes           Note[]
+  
+  // Indexes for performance
+  @@index([status])
+  @@index([returnReason])
+  @@index([customerEmail])
+  @@index([orderNumber])
+  @@index([reference])
+  @@index([isDeleted])
+  @@index([createdAt])
+  
+  // Composite index for duplicate checking
+  @@index([customerEmail, orderNumber, itemSku, status])
+  
+  @@map("return_requests")
+}
+
+// Note entity for audit trail
+model Note {
+  id              String        @id @default(cuid())
+  content         String        @db.VarChar(1000)
+  createdAt       DateTime      @default(now())
+  
+  // Relations
+  returnRequestId String
+  returnRequest   ReturnRequest @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
+  
+  // Indexes
+  @@index([returnRequestId])
+  @@index([createdAt])
+  
+  @@map("notes")
+}
