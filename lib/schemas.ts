@@ -31,22 +31,30 @@ export const ResolutionTypeSchema = z.enum([
 export const CreateRequestSchema = z.object({
   customerName: z.string().min(1, 'Customer name is required').max(200),
   customerEmail: z.string().email('Valid email is required'),
+  phoneNumber: z.string().min(1, 'Phone number is required').max(20),
   orderNumber: z.string().min(1, 'Order number is required').max(100),
+  purchaseDate: z.string().min(1, 'Purchase date is required'), // ISO date string
   itemName: z.string().min(1, 'Item name is required').max(500),
   itemSku: z.string().min(1, 'Item SKU is required').max(100),
   quantity: z.number().int().positive().optional().default(1),
+  purchasePrice: z.number().int().positive('Purchase price must be greater than 0'), // in cents
   returnReason: ReturnReasonSchema,
+  description: z.string().min(1, 'Description is required').max(2000),
 })
 
 // Update return request schema (all fields optional)
 export const UpdateRequestSchema = z.object({
   customerName: z.string().min(1).max(200).optional(),
   customerEmail: z.string().email().optional(),
+  phoneNumber: z.string().min(1).max(20).optional(),
   orderNumber: z.string().min(1).max(100).optional(),
+  purchaseDate: z.string().optional(),
   itemName: z.string().min(1).max(500).optional(),
   itemSku: z.string().min(1).max(100).optional(),
   quantity: z.number().int().positive().optional(),
+  purchasePrice: z.number().int().positive().optional(),
   returnReason: ReturnReasonSchema.optional(),
+  description: z.string().min(1).max(2000).optional(),
   status: z.enum(['OPEN', 'IN_REVIEW']).optional(), // Only allow these transitions via update
 })
 

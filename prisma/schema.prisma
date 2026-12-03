@@ -43,20 +43,25 @@ model ReturnRequest {
   // Customer Information
   customerName    String
   customerEmail   String
+  phoneNumber     String
   
   // Order Information
   orderNumber     String
+  purchaseDate    String          // ISO date string
   itemName        String
   itemSku         String
-  quantity        Int             @default(1) // Added per assignment requirement
+  quantity        Int             @default(1)
+  purchasePrice   Int             // Amount in cents (USD)
   
   // Return Details
   returnReason    ReturnReason
+  description     String          @db.VarChar(2000)
   status          ReturnStatus    @default(OPEN)
   
   // Resolution Details (nullable until approved)
   resolutionType  ResolutionType?
-  refundAmount    Int?            // Amount in cents (USD) e.g., 2999 = $29.99
+  refundAmount    Int?            // Amount in cents (USD)
+  adminNotes      String?         @db.VarChar(2000)
   
   // Soft Delete
   isDeleted       Boolean         @default(false)
