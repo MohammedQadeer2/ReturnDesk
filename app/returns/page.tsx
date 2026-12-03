@@ -89,12 +89,11 @@ export default async function ReturnsPage({
           </button>
         </form>
 
-        <form action="/returns" method="get">
+        <form action="/returns" method="get" className="flex gap-2">
           {params.search && <input type="hidden" name="search" value={params.search} />}
           <select
             name="status"
-            defaultValue={params.status || 'all'}
-            onChange={(e) => e.currentTarget.form?.submit()}
+            defaultValue={params.status || ''}
             className="border rounded px-3 py-2"
           >
             <option value="">All Status</option>
@@ -104,6 +103,12 @@ export default async function ReturnsPage({
             <option value="REJECTED">Rejected</option>
             <option value="COMPLETED">Completed</option>
           </select>
+          <button
+            type="submit"
+            className="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700"
+          >
+            Filter
+          </button>
         </form>
       </div>
 
