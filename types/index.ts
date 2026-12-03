@@ -6,21 +6,29 @@ import { ReturnRequest, Note, ReturnStatus, ReturnReason, ResolutionType } from 
 export interface CreateRequestInput {
   customerName: string
   customerEmail: string
+  phoneNumber: string
   orderNumber: string
+  purchaseDate: string
   itemName: string
   itemSku: string
   quantity?: number
+  purchasePrice: number
   returnReason: ReturnReason
+  description: string
 }
 
 export interface UpdateRequestInput {
   customerName?: string
   customerEmail?: string
+  phoneNumber?: string
   orderNumber?: string
+  purchaseDate?: string
   itemName?: string
   itemSku?: string
   quantity?: number
+  purchasePrice?: number
   returnReason?: ReturnReason
+  description?: string
   status?: ReturnStatus
 }
 

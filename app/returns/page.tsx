@@ -3,7 +3,7 @@ import { formatDate, formatCurrency, getStatusColor } from '@/lib/utils';
 
 interface ReturnRequest {
   id: string;
-  referenceNumber: string;
+  reference: string;
   customerName: string;
   customerEmail: string;
   orderNumber: string;
@@ -11,18 +11,24 @@ interface ReturnRequest {
   itemSku: string;
   quantity: number;
   purchasePrice: number;
-  reason: string;
+  returnReason: string;
   status: string;
   createdAt: string;
 }
 
+interface PaginationData {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+}
+
 interface ApiResponse {
-  data: ReturnRequest[];
-  pagination: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
+  data: {
+    items: ReturnRequest[];
+    pagination: PaginationData;
   };
 }
 
@@ -49,7 +55,9 @@ export default async function ReturnsPage({
   searchParams: Promise<{ page?: string; status?: string; search?: string }>;
 }) {
   const params = await searchParams;
-  const { data: returns, pagination } = await getReturns(params);
+  const response = await getReturns(params);
+  const returns = response.data.items || [];
+  const pagination = response.data.pagination;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
@@ -125,7 +133,7 @@ export default async function ReturnsPage({
                 {returns.map((returnReq) => (
                   <tr key={returnReq.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">
-                      {returnReq.referenceNumber}
+                      {returnReq.reference}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                       <div>{returnReq.customerName}</div>

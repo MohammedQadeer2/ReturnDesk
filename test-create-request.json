@@ -1,0 +1,13 @@
+{
+  "customerName": "John Doe",
+  "customerEmail": "john.doe@example.com",
+  "phoneNumber": "+1234567890",
+  "orderNumber": "ORD-2024-001",
+  "purchaseDate": "2024-11-15",
+  "itemName": "Wireless Headphones",
+  "itemSku": "WH-001",
+  "quantity": 1,
+  "purchasePrice": 7999,
+  "returnReason": "DAMAGED",
+  "description": "The left speaker is not working properly. There is crackling sound when playing audio."
+}

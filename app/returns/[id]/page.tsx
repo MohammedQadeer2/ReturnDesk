@@ -7,7 +7,7 @@ import { formatDate, formatCurrency, getStatusColor } from '@/lib/utils';
 
 interface ReturnRequest {
   id: string;
-  referenceNumber: string;
+  reference: string;
   customerName: string;
   customerEmail: string;
   phoneNumber: string;
@@ -17,7 +17,7 @@ interface ReturnRequest {
   itemSku: string;
   quantity: number;
   purchasePrice: number;
-  reason: string;
+  returnReason: string;
   description: string;
   status: string;
   resolutionType: string | null;
@@ -46,7 +46,6 @@ export default function ReturnDetailPage({ params }: { params: Promise<{ id: str
   const [showApproveForm, setShowApproveForm] = useState(false);
   const [resolutionType, setResolutionType] = useState('REFUND');
   const [refundAmount, setRefundAmount] = useState('');
-  const [adminNotes, setAdminNotes] = useState('');
   
   // Reject form
   const [showRejectForm, setShowRejectForm] = useState(false);
@@ -65,10 +64,7 @@ export default function ReturnDetailPage({ params }: { params: Promise<{ id: str
       setLoading(true);
       setError(null);
       
-      const [returnRes, notesRes] = await Promise.all([
-        fetch(`/api/returns/${id}`),
-        fetch(`/api/returns/${id}/notes`),
-      ]);
+      const returnRes = await fetch(`/api/returns/${id}`);
 
       if (!returnRes.ok) {
         throw new Error('Failed to fetch return request');
@@ -76,11 +72,7 @@ export default function ReturnDetailPage({ params }: { params: Promise<{ id: str
 
       const returnData = await returnRes.json();
       setReturnReq(returnData.data);
-
-      if (notesRes.ok) {
-        const notesData = await notesRes.json();
-        setNotes(notesData.data || []);
-      }
+      setNotes(returnData.data.notes || []);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -102,7 +94,6 @@ export default function ReturnDetailPage({ params }: { params: Promise<{ id: str
         body: JSON.stringify({
           resolutionType,
           refundAmount: Math.round(parseFloat(refundAmount) * 100),
-          adminNotes,
         }),
       });
 
@@ -133,7 +124,7 @@ export default function ReturnDetailPage({ params }: { params: Promise<{ id: str
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          adminNotes: rejectReason,
+          reason: rejectReason,
         }),
       });
 
@@ -240,7 +231,7 @@ export default function ReturnDetailPage({ params }: { params: Promise<{ id: str
       <div className="bg-white shadow rounded-lg p-6 mb-6">
         <div className="flex justify-between items-start mb-4">
           <div>
-            <h1 className="text-3xl font-bold">{returnReq.referenceNumber}</h1>
+            <h1 className="text-3xl font-bold">{returnReq.reference}</h1>
             <p className="text-gray-600 mt-1">Created {formatDate(returnReq.createdAt)}</p>
           </div>
           <span className={`px-4 py-2 text-sm font-semibold rounded ${getStatusColor(returnReq.status)}`}>
@@ -299,7 +290,7 @@ export default function ReturnDetailPage({ params }: { params: Promise<{ id: str
                   className="w-full border rounded px-3 py-2"
                 >
                   <option value="REFUND">Refund</option>
-                  <option value="EXCHANGE">Exchange</option>
+                  <option value="REPLACEMENT">Replacement</option>
                   <option value="STORE_CREDIT">Store Credit</option>
                 </select>
               </div>
@@ -312,15 +303,6 @@ export default function ReturnDetailPage({ params }: { params: Promise<{ id: str
                   value={refundAmount}
                   onChange={(e) => setRefundAmount(e.target.value)}
                   placeholder={`Max: ${(returnReq.purchasePrice / 100).toFixed(2)}`}
-                  className="w-full border rounded px-3 py-2"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Admin Notes (optional)</label>
-                <textarea
-                  value={adminNotes}
-                  onChange={(e) => setAdminNotes(e.target.value)}
-                  rows={3}
                   className="w-full border rounded px-3 py-2"
                 />
               </div>
@@ -475,7 +457,7 @@ export default function ReturnDetailPage({ params }: { params: Promise<{ id: str
         <div className="space-y-4">
           <div>
             <p className="text-sm text-gray-600">Reason</p>
-            <p className="font-medium">{returnReq.reason.replace('_', ' ')}</p>
+            <p className="font-medium">{returnReq.returnReason.replace('_', ' ')}</p>
           </div>
           <div>
             <p className="text-sm text-gray-600">Description</p>
